@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.se333.library.service.LoanServiceTest
+-------------------------------------------------------------------------------
+Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.054 s -- in com.se333.library.service.LoanServiceTest

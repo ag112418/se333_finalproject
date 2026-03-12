@@ -1,0 +1,12 @@
+/Users/angelesgervacio/SE-333-Final-Project/se333-demo/projectAnalyzed/src/test/java/com/se333/library/LibraryApplicationTest.java
+/Users/angelesgervacio/SE-333-Final-Project/se333-demo/projectAnalyzed/src/test/java/com/se333/library/service/MemberServiceTest.java
+/Users/angelesgervacio/SE-333-Final-Project/se333-demo/projectAnalyzed/src/test/java/com/se333/library/model/MemberModelTest.java
+/Users/angelesgervacio/SE-333-Final-Project/se333-demo/projectAnalyzed/src/test/java/com/se333/library/controller/BookControllerTest.java
+/Users/angelesgervacio/SE-333-Final-Project/se333-demo/projectAnalyzed/src/test/java/com/se333/library/service/BookServiceTest.java
+/Users/angelesgervacio/SE-333-Final-Project/se333-demo/projectAnalyzed/src/test/java/com/se333/library/controller/LoanControllerTest.java
+/Users/angelesgervacio/SE-333-Final-Project/se333-demo/projectAnalyzed/src/test/java/com/se333/library/exception/ExceptionTest.java
+/Users/angelesgervacio/SE-333-Final-Project/se333-demo/projectAnalyzed/src/test/java/com/se333/library/service/LoanServiceTest.java
+/Users/angelesgervacio/SE-333-Final-Project/se333-demo/projectAnalyzed/src/test/java/com/se333/library/model/BookModelTest.java
+/Users/angelesgervacio/SE-333-Final-Project/se333-demo/projectAnalyzed/src/test/java/com/se333/library/controller/MemberControllerTest.java
+/Users/angelesgervacio/SE-333-Final-Project/se333-demo/projectAnalyzed/src/test/java/com/se333/library/exception/GlobalExceptionHandlerTest.java
+/Users/angelesgervacio/SE-333-Final-Project/se333-demo/projectAnalyzed/src/test/java/com/se333/library/model/LoanModelTest.java

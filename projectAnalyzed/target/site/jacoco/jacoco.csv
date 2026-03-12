@@ -1,0 +1,16 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+library,com.se333.library.exception,GlobalExceptionHandler,0,72,0,0,0,13,0,8,0,8
+library,com.se333.library.exception,MaxLoansExceededException,0,5,0,0,0,2,0,1,0,1
+library,com.se333.library.exception,BookNotFoundException,0,9,0,0,0,4,0,2,0,2
+library,com.se333.library.exception,BookNotAvailableException,0,5,0,0,0,2,0,1,0,1
+library,com.se333.library.exception,MemberNotFoundException,0,5,0,0,0,2,0,1,0,1
+library,com.se333.library.model,Loan,0,101,0,4,0,27,0,20,0,18
+library,com.se333.library.model,Member,0,65,0,2,0,15,0,13,0,12
+library,com.se333.library.model,Book,0,69,0,0,0,21,0,14,0,14
+library,com.se333.library,LibraryApplication,0,8,0,0,0,3,0,2,0,2
+library,com.se333.library.service,MemberService,0,89,0,4,0,20,0,11,0,9
+library,com.se333.library.service,BookService,0,161,0,18,0,36,0,22,0,13
+library,com.se333.library.service,LoanService,0,187,0,12,0,40,0,18,0,12
+library,com.se333.library.controller,BookController,0,70,0,0,0,14,0,11,0,11
+library,com.se333.library.controller,MemberController,0,39,0,0,0,9,0,6,0,6
+library,com.se333.library.controller,LoanController,0,53,0,0,0,12,0,8,0,8

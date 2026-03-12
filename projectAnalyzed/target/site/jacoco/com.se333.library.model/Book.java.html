@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Book.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">library</a> &gt; <a href="index.source.html" class="el_package">com.se333.library.model</a> &gt; <span class="el_source">Book.java</span></div><h1>Book.java</h1><pre class="source lang-java linenums">package com.se333.library.model;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
+@Entity
+@Table(name = &quot;books&quot;)
+public class Book {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotBlank(message = &quot;Title is required&quot;)
+    private String title;
+
+    @NotBlank(message = &quot;Author is required&quot;)
+    private String author;
+
+    @NotBlank(message = &quot;ISBN is required&quot;)
+    @Column(unique = true)
+    private String isbn;
+
+    @NotNull(message = &quot;Year is required&quot;)
+    @Positive(message = &quot;Year must be positive&quot;)
+    @Column(name = &quot;publication_year&quot;)
+    private Integer year;
+
+<span class="fc" id="L31">    private boolean available = true;</span>
+
+<span class="fc" id="L33">    public Book() {}</span>
+
+<span class="fc" id="L35">    public Book(String title, String author, String isbn, Integer year) {</span>
+<span class="fc" id="L36">        this.title = title;</span>
+<span class="fc" id="L37">        this.author = author;</span>
+<span class="fc" id="L38">        this.isbn = isbn;</span>
+<span class="fc" id="L39">        this.year = year;</span>
+<span class="fc" id="L40">        this.available = true;</span>
+<span class="fc" id="L41">    }</span>
+
+<span class="fc" id="L43">    public Long getId() { return id; }</span>
+<span class="fc" id="L44">    public void setId(Long id) { this.id = id; }</span>
+
+<span class="fc" id="L46">    public String getTitle() { return title; }</span>
+<span class="fc" id="L47">    public void setTitle(String title) { this.title = title; }</span>
+
+<span class="fc" id="L49">    public String getAuthor() { return author; }</span>
+<span class="fc" id="L50">    public void setAuthor(String author) { this.author = author; }</span>
+
+<span class="fc" id="L52">    public String getIsbn() { return isbn; }</span>
+<span class="fc" id="L53">    public void setIsbn(String isbn) { this.isbn = isbn; }</span>
+
+<span class="fc" id="L55">    public Integer getYear() { return year; }</span>
+<span class="fc" id="L56">    public void setYear(Integer year) { this.year = year; }</span>
+
+<span class="fc" id="L58">    public boolean isAvailable() { return available; }</span>
+<span class="fc" id="L59">    public void setAvailable(boolean available) { this.available = available; }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

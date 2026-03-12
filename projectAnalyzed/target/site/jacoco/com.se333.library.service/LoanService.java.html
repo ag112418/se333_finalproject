@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LoanService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">library</a> &gt; <a href="index.source.html" class="el_package">com.se333.library.service</a> &gt; <span class="el_source">LoanService.java</span></div><h1>LoanService.java</h1><pre class="source lang-java linenums">package com.se333.library.service;
+
+import com.se333.library.exception.BookNotAvailableException;
+import com.se333.library.exception.BookNotFoundException;
+import com.se333.library.exception.MaxLoansExceededException;
+import com.se333.library.exception.MemberNotFoundException;
+import com.se333.library.model.Book;
+import com.se333.library.model.Loan;
+import com.se333.library.model.Member;
+import com.se333.library.repository.BookRepository;
+import com.se333.library.repository.LoanRepository;
+import com.se333.library.repository.MemberRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Service
+public class LoanService {
+
+    public static final int MAX_LOANS_PER_MEMBER = 3;
+    public static final int DEFAULT_LOAN_DAYS = 14;
+
+    private final LoanRepository loanRepository;
+    private final BookRepository bookRepository;
+    private final MemberRepository memberRepository;
+
+    public LoanService(LoanRepository loanRepository,
+                       BookRepository bookRepository,
+<span class="fc" id="L31">                       MemberRepository memberRepository) {</span>
+<span class="fc" id="L32">        this.loanRepository = loanRepository;</span>
+<span class="fc" id="L33">        this.bookRepository = bookRepository;</span>
+<span class="fc" id="L34">        this.memberRepository = memberRepository;</span>
+<span class="fc" id="L35">    }</span>
+
+    @Transactional
+    public Loan borrowBook(Long bookId, Long memberId) {
+<span class="fc" id="L39">        return borrowBook(bookId, memberId, DEFAULT_LOAN_DAYS);</span>
+    }
+
+    @Transactional
+    public Loan borrowBook(Long bookId, Long memberId, int loanDays) {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (loanDays &lt;= 0) {</span>
+<span class="fc" id="L45">            throw new IllegalArgumentException(&quot;Loan days must be positive&quot;);</span>
+        }
+
+<span class="fc" id="L48">        Book book = bookRepository.findById(bookId)</span>
+<span class="fc" id="L49">                .orElseThrow(() -&gt; new BookNotFoundException(bookId));</span>
+
+<span class="fc" id="L51">        Member member = memberRepository.findById(memberId)</span>
+<span class="fc" id="L52">                .orElseThrow(() -&gt; new MemberNotFoundException(memberId));</span>
+
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (!book.isAvailable()) {</span>
+<span class="fc" id="L55">            throw new BookNotAvailableException(bookId);</span>
+        }
+
+<span class="fc" id="L58">        long activeLoans = loanRepository.countByMemberIdAndReturnedFalse(memberId);</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (activeLoans &gt;= MAX_LOANS_PER_MEMBER) {</span>
+<span class="fc" id="L60">            throw new MaxLoansExceededException(memberId);</span>
+        }
+
+<span class="fc" id="L63">        book.setAvailable(false);</span>
+<span class="fc" id="L64">        bookRepository.save(book);</span>
+
+<span class="fc" id="L66">        Loan loan = new Loan(book, member, LocalDate.now(), loanDays);</span>
+<span class="fc" id="L67">        return loanRepository.save(loan);</span>
+    }
+
+    @Transactional
+    public Loan returnBook(Long loanId) {
+<span class="fc" id="L72">        Loan loan = loanRepository.findById(loanId)</span>
+<span class="fc" id="L73">                .orElseThrow(() -&gt; new RuntimeException(&quot;Loan not found with id: &quot; + loanId));</span>
+
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (loan.isReturned()) {</span>
+<span class="fc" id="L76">            throw new IllegalStateException(&quot;This loan has already been returned&quot;);</span>
+        }
+
+<span class="fc" id="L79">        loan.setReturned(true);</span>
+<span class="fc" id="L80">        loan.setReturnDate(LocalDate.now());</span>
+
+<span class="fc" id="L82">        Book book = loan.getBook();</span>
+<span class="fc" id="L83">        book.setAvailable(true);</span>
+<span class="fc" id="L84">        bookRepository.save(book);</span>
+
+<span class="fc" id="L86">        return loanRepository.save(loan);</span>
+    }
+
+    public List&lt;Loan&gt; getActiveLoans() {
+<span class="fc" id="L90">        return loanRepository.findByReturnedFalse();</span>
+    }
+
+    public List&lt;Loan&gt; getLoansByMember(Long memberId) {
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        if (!memberRepository.existsById(memberId)) {</span>
+<span class="fc" id="L95">            throw new MemberNotFoundException(memberId);</span>
+        }
+<span class="fc" id="L97">        return loanRepository.findByMemberId(memberId);</span>
+    }
+
+    public List&lt;Loan&gt; getLoansByBook(Long bookId) {
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (!bookRepository.existsById(bookId)) {</span>
+<span class="fc" id="L102">            throw new BookNotFoundException(bookId);</span>
+        }
+<span class="fc" id="L104">        return loanRepository.findByBookId(bookId);</span>
+    }
+
+    public List&lt;Loan&gt; getAllLoans() {
+<span class="fc" id="L108">        return loanRepository.findAll();</span>
+    }
+
+    public boolean isBookOnLoan(Long bookId) {
+<span class="fc" id="L112">        return loanRepository.findByBookIdAndReturnedFalse(bookId).isPresent();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

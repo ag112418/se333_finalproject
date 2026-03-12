@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BookService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">library</a> &gt; <a href="index.source.html" class="el_package">com.se333.library.service</a> &gt; <span class="el_source">BookService.java</span></div><h1>BookService.java</h1><pre class="source lang-java linenums">package com.se333.library.service;
+
+import com.se333.library.exception.BookNotFoundException;
+import com.se333.library.model.Book;
+import com.se333.library.repository.BookRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class BookService {
+
+    private final BookRepository bookRepository;
+
+<span class="fc" id="L15">    public BookService(BookRepository bookRepository) {</span>
+<span class="fc" id="L16">        this.bookRepository = bookRepository;</span>
+<span class="fc" id="L17">    }</span>
+
+    public List&lt;Book&gt; getAllBooks() {
+<span class="fc" id="L20">        return bookRepository.findAll();</span>
+    }
+
+    public Book getBookById(Long id) {
+<span class="fc" id="L24">        return bookRepository.findById(id)</span>
+<span class="fc" id="L25">                .orElseThrow(() -&gt; new BookNotFoundException(id));</span>
+    }
+
+    public Book getBookByIsbn(String isbn) {
+<span class="fc" id="L29">        return bookRepository.findByIsbn(isbn)</span>
+<span class="fc" id="L30">                .orElseThrow(() -&gt; new BookNotFoundException(&quot;Book not found with ISBN: &quot; + isbn));</span>
+    }
+
+    public Book addBook(Book book) {
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (bookRepository.existsByIsbn(book.getIsbn())) {</span>
+<span class="fc" id="L35">            throw new IllegalArgumentException(&quot;A book with ISBN &quot; + book.getIsbn() + &quot; already exists&quot;);</span>
+        }
+<span class="fc" id="L37">        return bookRepository.save(book);</span>
+    }
+
+    public Book updateBook(Long id, Book updatedBook) {
+<span class="fc" id="L41">        Book existing = getBookById(id);</span>
+<span class="fc" id="L42">        existing.setTitle(updatedBook.getTitle());</span>
+<span class="fc" id="L43">        existing.setAuthor(updatedBook.getAuthor());</span>
+<span class="fc" id="L44">        existing.setYear(updatedBook.getYear());</span>
+<span class="fc" id="L45">        return bookRepository.save(existing);</span>
+    }
+
+    public void deleteBook(Long id) {
+<span class="fc" id="L49">        Book book = getBookById(id);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (!book.isAvailable()) {</span>
+<span class="fc" id="L51">            throw new IllegalStateException(&quot;Cannot delete a book that is currently on loan&quot;);</span>
+        }
+<span class="fc" id="L53">        bookRepository.delete(book);</span>
+<span class="fc" id="L54">    }</span>
+
+    public List&lt;Book&gt; getAvailableBooks() {
+<span class="fc" id="L57">        return bookRepository.findByAvailable(true);</span>
+    }
+
+    public List&lt;Book&gt; searchByAuthor(String author) {
+<span class="fc bfc" id="L61" title="All 4 branches covered.">        if (author == null || author.isBlank()) {</span>
+<span class="fc" id="L62">            throw new IllegalArgumentException(&quot;Author search term cannot be empty&quot;);</span>
+        }
+<span class="fc" id="L64">        return bookRepository.findByAuthorContainingIgnoreCase(author);</span>
+    }
+
+    public List&lt;Book&gt; searchByTitle(String title) {
+<span class="fc bfc" id="L68" title="All 4 branches covered.">        if (title == null || title.isBlank()) {</span>
+<span class="fc" id="L69">            throw new IllegalArgumentException(&quot;Title search term cannot be empty&quot;);</span>
+        }
+<span class="fc" id="L71">        return bookRepository.findByTitleContainingIgnoreCase(title);</span>
+    }
+
+    /**
+     * Calculates a late fee for a book based on days overdue.
+     * BUG: Fee calculation uses wrong multiplier for books older than 1900
+     * (uses year instead of a flat rate — intentional bug for testing)
+     */
+    public double calculateLateFee(Long bookId, int daysOverdue) {
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (daysOverdue &lt; 0) {</span>
+<span class="fc" id="L81">            throw new IllegalArgumentException(&quot;Days overdue cannot be negative&quot;);</span>
+        }
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (daysOverdue == 0) return 0.0;</span>
+
+<span class="fc" id="L85">        Book book = getBookById(bookId);</span>
+<span class="fc" id="L86">        double dailyRate = 0.25;</span>
+
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (book.getYear() &lt; 1900) {</span>
+<span class="fc" id="L89">            dailyRate = 0.50; // rare/antique books cost more</span>
+        }
+
+<span class="fc" id="L92">        return dailyRate * daysOverdue;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

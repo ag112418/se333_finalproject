@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MemberService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">library</a> &gt; <a href="index.source.html" class="el_package">com.se333.library.service</a> &gt; <span class="el_source">MemberService.java</span></div><h1>MemberService.java</h1><pre class="source lang-java linenums">package com.se333.library.service;
+
+import com.se333.library.exception.MemberNotFoundException;
+import com.se333.library.model.Member;
+import com.se333.library.repository.MemberRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class MemberService {
+
+    private final MemberRepository memberRepository;
+
+<span class="fc" id="L15">    public MemberService(MemberRepository memberRepository) {</span>
+<span class="fc" id="L16">        this.memberRepository = memberRepository;</span>
+<span class="fc" id="L17">    }</span>
+
+    public List&lt;Member&gt; getAllMembers() {
+<span class="fc" id="L20">        return memberRepository.findAll();</span>
+    }
+
+    public Member getMemberById(Long id) {
+<span class="fc" id="L24">        return memberRepository.findById(id)</span>
+<span class="fc" id="L25">                .orElseThrow(() -&gt; new MemberNotFoundException(id));</span>
+    }
+
+    public Member getMemberByEmail(String email) {
+<span class="fc" id="L29">        return memberRepository.findByEmail(email)</span>
+<span class="fc" id="L30">                .orElseThrow(() -&gt; new MemberNotFoundException(</span>
+<span class="fc" id="L31">                        Long.parseLong(&quot;-1&quot;))); // will be caught as not found</span>
+    }
+
+    public Member registerMember(Member member) {
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        if (memberRepository.existsByEmail(member.getEmail())) {</span>
+<span class="fc" id="L36">            throw new IllegalArgumentException(&quot;A member with email &quot; + member.getEmail() + &quot; already exists&quot;);</span>
+        }
+<span class="fc" id="L38">        return memberRepository.save(member);</span>
+    }
+
+    public Member updateMember(Long id, Member updatedMember) {
+<span class="fc" id="L42">        Member existing = getMemberById(id);</span>
+<span class="fc" id="L43">        existing.setName(updatedMember.getName());</span>
+        // Note: email update intentionally not supported to preserve uniqueness
+<span class="fc" id="L45">        return memberRepository.save(existing);</span>
+    }
+
+    public void deleteMember(Long id) {
+<span class="fc" id="L49">        Member member = getMemberById(id);</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (member.getActiveLoansCount() &gt; 0) {</span>
+<span class="fc" id="L51">            throw new IllegalStateException(&quot;Cannot delete a member with active loans&quot;);</span>
+        }
+<span class="fc" id="L53">        memberRepository.delete(member);</span>
+<span class="fc" id="L54">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
